@@ -2,6 +2,10 @@
 
 Herramienta standalone (un solo archivo HTML, sin dependencias) para modelar cuándo una campaña de prospección B2B recupera su inversión mensual. Compara dos escenarios de precio de suscripción y proyecta el flujo de caja mes a mes.
 
+![Vista general](screenshots/overview.png)
+
+![Gráfico y resumen](screenshots/chart.png)
+
 ## Uso
 
 Descarga `index.html` y ábrelo en cualquier navegador. No requiere servidor ni instalación.
@@ -38,10 +42,6 @@ Descarga `index.html` y ábrelo en cualquier navegador. No requiere servidor ni 
 - **Tabla mes a mes** — proyección del caso pesimista con clientes activos, ingresos y flujo de caja para ambos escenarios. Flujo positivo en verde, negativo en rojo.
 - **Gráfico de barras SVG** — visualización del flujo mensual con barras sólidas (pesimista) y contornos punteados (optimista).
 - **Resumen exportable** — párrafo de texto listo para copiar con los resultados principales.
-
-## Capturas
-
-> Abre `index.html` en tu navegador para ver la herramienta en acción.
 
 ## Licencia
 
