@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Punto de Equilibrio B2B</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: #212529;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    /* ── LEFT PANEL ── */
+    .panel-left {
+      width: 310px;
+      min-width: 310px;
+      overflow-y: auto;
+      padding: 1.5rem 1.25rem;
+      background: #f8f9fa;
+      border-right: 1px solid #dee2e6;
+    }
+
+    .panel-left h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0d6efd;
+      margin-bottom: 1.25rem;
+      line-height: 1.3;
+    }
+
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6c757d;
+      margin: 1.25rem 0 0.75rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.3rem;
+      font-size: 0.82rem;
+      color: #495057;
+    }
+
+    .field label .val {
+      font-weight: 700;
+      color: #212529;
+      font-size: 0.88rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #0d6efd;
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #212529;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: #adb5bd;
+      margin-top: 0.2rem;
+    }
+
+    .field-row { display: flex; gap: 0.5rem; }
+    .field.half { flex: 1; margin-bottom: 0; }
+    .clients-hint {
+      font-size: 0.72rem;
+      color: #6c757d;
+      margin-top: 0.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .funnel-card {
+      margin-top: 0.75rem;
+      margin-bottom: 0.25rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+    .funnel-card.ok   { background: #d1e7dd; color: #0a3622; }
+    .funnel-card.warn { background: #fff3cd; color: #664d03; }
+
+    .funnel-card .funnel-title {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .funnel-card .funnel-chain {
+      font-size: 0.78rem;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+    .funnel-card .req-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.1rem 0;
+    }
+    .funnel-card .req-val { font-weight: 700; }
+    .req-badge {
+      font-size: 0.67rem;
+      padding: 0.05rem 0.35rem;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .req-badge.ok-badge   { background: #198754; color: #fff; }
+    .req-badge.warn-badge { background: #fd7e14; color: #fff; }
+    .req-badge.err-badge  { background: #dc3545; color: #fff; }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.45rem;
+      background: transparent;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #6c757d;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-reset:hover {
+      border-color: #6c757d;
+      color: #212529;
+      background: #f1f3f5;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .panel-right {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 1.5rem 2rem;
+    }
+
+    .panel-right h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6c757d;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ── INTERMEDIATE OUTPUTS ── */
+    .intermediates {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .metric-card .label {
+      font-size: 0.75rem;
+      color: #6c757d;
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-card .value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #212529;
+    }
+
+    /* ── BREAK-EVEN CARDS ── */
+    .breakeven-cards {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .be-card {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .be-card .scenario {
+      font-size: 0.75rem;
+      color: #6c757d;
+      margin-bottom: 0.2rem;
+    }
+
+    .be-card .price-sub {
+      font-size: 0.72rem;
+      color: #adb5bd;
+      margin-bottom: 0.5rem;
+    }
+
+    .be-optim {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #0d6efd;
+      line-height: 1;
+    }
+    .be-optim-lbl {
+      font-size: 0.7rem;
+      color: #6c757d;
+      margin-bottom: 0.5rem;
+    }
+    .be-pesim {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #6c757d;
+      line-height: 1;
+    }
+    .be-pesim-lbl {
+      font-size: 0.7rem;
+      color: #adb5bd;
+    }
+    .be-no-eq {
+      font-size: 0.85rem;
+      color: #dc3545;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* ── INVERSE MODE ── */
+    .inverse-section {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .inverse-section h2 {
+      margin-bottom: 0.6rem;
+    }
+
+    .inverse-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .inverse-row label {
+      font-size: 0.82rem;
+      color: #495057;
+      white-space: nowrap;
+    }
+
+    .inverse-row input {
+      width: 80px;
+      padding: 0.3rem 0.5rem;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .inverse-row input:focus {
+      outline: none;
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+    }
+
+    .inverse-results {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .inv-result {
+      flex: 1;
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .inv-result .inv-label {
+      font-size: 0.72rem;
+      color: #6c757d;
+      margin-bottom: 0.15rem;
+    }
+
+    .inv-result .inv-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #212529;
+    }
+
+    .inv-result .inv-sub {
+      font-size: 0.7rem;
+      color: #adb5bd;
+      margin-top: 0.1rem;
+    }
+
+    .inv-acum {
+      font-size: 0.72rem;
+      color: #6c757d;
+      margin-top: 0.4rem;
+    }
+
+    /* ── TABLE ── */
+    .table-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #dee2e6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    thead th {
+      background: #f8f9fa;
+      padding: 0.55rem 0.75rem;
+      text-align: right;
+      font-weight: 700;
+      color: #495057;
+      border-bottom: 2px solid #dee2e6;
+      white-space: nowrap;
+    }
+
+    thead th:first-child { text-align: center; }
+
+    tbody td {
+      padding: 0.45rem 0.75rem;
+      text-align: right;
+      border-bottom: 1px solid #f1f3f5;
+      color: #212529;
+      white-space: nowrap;
+    }
+
+    tbody td:first-child { text-align: center; color: #6c757d; font-weight: 600; }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr.be-row { background: #e9ecef; }
+    tbody tr.be-row td { font-weight: 700; }
+
+    .positive { color: #198754 !important; }
+    .negative { color: #dc3545 !important; }
+
+    /* ── CHART ── */
+    .chart-section {
+      margin-bottom: 1.5rem;
+    }
+
+    #chart-container {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      padding: 0.5rem 0.25rem 0.25rem;
+      overflow: hidden;
+    }
+
+    /* ── SUMMARY ── */
+    .summary-section {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .summary-section h2 { margin-bottom: 0.6rem; }
+
+    #summary-text {
+      font-size: 0.82rem;
+      color: #495057;
+      line-height: 1.6;
+      background: #f8f9fa;
+      border-radius: 6px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      white-space: pre-wrap;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1rem;
+      background: #0d6efd;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-copy:hover { background: #0b5ed7; }
+    .btn-copy.copied { background: #198754; }
+
+    /* scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ LEFT PANEL ══════════════ -->
+<aside class="panel-left">
+  <h1>Calculadora de Punto de Equilibrio — Prospección B2B</h1>
+
+  <div class="section-title">Variables de prospección</div>
+
+  <div class="field">
+    <label>
+      Leads contactados / mes
+      <span class="val" id="lbl-leads">55</span>
+    </label>
+    <input type="range" id="leads" min="10" max="200" value="55"
+      oninput="syncSlider(this,'lbl-leads'); recalculate();" />
+  </div>
+
+  <div class="field">
+    <label>
+      Tasa de respuesta positiva
+      <span class="val" id="lbl-resp">5%</span>
+    </label>
+    <input type="range" id="resp" min="1" max="20" value="5"
+      oninput="syncSlider(this,'lbl-resp','%'); recalculate();" />
+  </div>
+
+  <div class="field">
+    <label>
+      Tasa de cierre sobre reuniones
+      <span class="val" id="lbl-close">25%</span>
+    </label>
+    <input type="range" id="close_rate" min="5" max="50" value="25"
+      oninput="syncSlider(this,'lbl-close','%'); recalculate();" />
+  </div>
+
+  <div id="funnel-card" class="funnel-card"></div>
+
+  <div class="section-title">Rango de cierre mensual</div>
+  <div class="field-row">
+    <div class="field half">
+      <label>Mín. clientes/mes</label>
+      <input type="number" id="min_clients" min="1" max="20" value="1" oninput="recalculate();" />
+    </div>
+    <div class="field half">
+      <label>Máx. clientes/mes</label>
+      <input type="number" id="max_clients" min="1" max="20" value="3" oninput="recalculate();" />
+    </div>
+  </div>
+  <div id="clients-hint" class="clients-hint"></div>
+
+  <div class="field">
+    <label>
+      Mes en que entra el 1er cliente
+      <span class="val" id="lbl-first">Mes 2</span>
+    </label>
+    <input type="range" id="first_month" min="1" max="6" value="2"
+      oninput="syncSlider(this,'lbl-first','','Mes '); recalculate();" />
+  </div>
+
+  <div class="section-title">Variables financieras</div>
+
+  <div class="field">
+    <label>Precio suscripción — Escenario A (COP)</label>
+    <input type="text" id="price_a" value="429.000"
+      oninput="recalculate();"
+      onblur="formatCOPInput(this);" />
+  </div>
+
+  <div class="field">
+    <label>Precio suscripción — Escenario B (COP)</label>
+    <input type="text" id="price_b" value="249.000"
+      oninput="recalculate();"
+      onblur="formatCOPInput(this);" />
+  </div>
+
+  <div class="field">
+    <label>Costo mensual del proyecto (COP)</label>
+    <input type="text" id="cost" value="3.420.000"
+      oninput="recalculate();"
+      onblur="formatCOPInput(this);" />
+  </div>
+
+  <div class="field">
+    <label>Meses a proyectar</label>
+    <input type="number" id="months" min="1" max="24" value="12" oninput="recalculate();" />
+    <div class="hint">Rango: 1 – 24</div>
+  </div>
+
+  <button class="btn-reset" onclick="resetAll()">↺ Reiniciar valores</button>
+</aside>
+
+<!-- ══════════════ RIGHT PANEL ══════════════ -->
+<main class="panel-right">
+
+  <!-- Intermediates -->
+  <h2>Resultados intermedios</h2>
+  <div class="intermediates">
+    <div class="metric-card">
+      <div class="label">Reuniones agendadas / mes</div>
+      <div class="value" id="out-meetings">2.8</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Clientes nuevos / mes</div>
+      <div class="value" id="out-new-clients">0.7</div>
+    </div>
+  </div>
+
+  <!-- Break-even indicators -->
+  <h2>Punto de equilibrio</h2>
+  <div class="breakeven-cards">
+    <div class="be-card">
+      <div class="scenario">Escenario A</div>
+      <div class="price-sub" id="be-price-a">$429.000 / cliente</div>
+      <div id="be-optim-a" class="be-optim">Mes 6</div>
+      <div id="be-optim-lbl-a" class="be-optim-lbl">optimista</div>
+      <div id="be-pesim-a" class="be-pesim">Mes 14</div>
+      <div id="be-pesim-lbl-a" class="be-pesim-lbl">pesimista</div>
+    </div>
+    <div class="be-card">
+      <div class="scenario">Escenario B</div>
+      <div class="price-sub" id="be-price-b">$249.000 / cliente</div>
+      <div id="be-optim-b" class="be-optim">Mes 9</div>
+      <div id="be-optim-lbl-b" class="be-optim-lbl">optimista</div>
+      <div id="be-pesim-b" class="be-pesim">Mes 22</div>
+      <div id="be-pesim-lbl-b" class="be-pesim-lbl">pesimista</div>
+    </div>
+  </div>
+
+  <!-- Inverse mode -->
+  <div class="inverse-section">
+    <h2>Modo inverso</h2>
+    <div class="inverse-row">
+      <label for="target-month">Quiero estar en equilibrio en el mes:</label>
+      <input type="number" id="target-month" min="1" max="24" value="6" oninput="recalculate();" />
+    </div>
+    <div class="inverse-results">
+      <div class="inv-result">
+        <div class="inv-label">Clientes necesarios — A</div>
+        <div class="inv-value" id="inv-clients-a">8</div>
+        <div class="inv-sub" id="inv-price-a">a $429.000</div>
+        <div class="inv-acum" id="inv-acum-a"></div>
+      </div>
+      <div class="inv-result">
+        <div class="inv-label">Clientes necesarios — B</div>
+        <div class="inv-value" id="inv-clients-b">14</div>
+        <div class="inv-sub" id="inv-price-b">a $249.000</div>
+        <div class="inv-acum" id="inv-acum-b"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-section">
+    <h2>Proyección mes a mes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mes</th>
+            <th>Clientes<br>activos</th>
+            <th>Ingreso A</th>
+            <th>Flujo de caja A</th>
+            <th>Ingreso B</th>
+            <th>Flujo de caja B</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-section">
+    <h2>Flujo de caja mensual</h2>
+    <div id="chart-container"></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-section">
+    <h2>Resumen exportable</h2>
+    <div id="summary-text"></div>
+    <button class="btn-copy" onclick="copySummary()">Copiar resumen</button>
+  </div>
+
+</main>
+
+<script>
+  const DEFAULTS = {
+    leads: 55, resp: 5, close_rate: 25, first_month: 2,
+    price_a: '429.000', price_b: '249.000', cost: '3.420.000', months: 12,
+    min_clients: 1, max_clients: 3
+  };
+
+  function syncSlider(el, lblId, suffix, prefix) {
+    document.getElementById(lblId).textContent = (prefix || '') + el.value + (suffix || '');
+  }
+
+  function parseCOP(str) {
+    return parseInt((str || '0').replace(/\./g, '').replace(/,/g, ''), 10) || 0;
+  }
+
+  function formatCOP(n) {
+    return Math.round(Math.abs(n)).toLocaleString('es-CO');
+  }
+
+  function formatCashFlow(n) {
+    return (n >= 0 ? '+$' : '-$') + formatCOP(n);
+  }
+
+  function formatCOPInput(el) {
+    const raw = parseCOP(el.value);
+    if (raw > 0) el.value = raw.toLocaleString('es-CO');
+  }
+
+  function resetAll() {
+    document.getElementById('leads').value       = DEFAULTS.leads;
+    document.getElementById('resp').value        = DEFAULTS.resp;
+    document.getElementById('close_rate').value  = DEFAULTS.close_rate;
+    document.getElementById('first_month').value = DEFAULTS.first_month;
+    document.getElementById('price_a').value     = DEFAULTS.price_a;
+    document.getElementById('price_b').value     = DEFAULTS.price_b;
+    document.getElementById('cost').value        = DEFAULTS.cost;
+    document.getElementById('months').value      = DEFAULTS.months;
+    document.getElementById('min_clients').value = DEFAULTS.min_clients;
+    document.getElementById('max_clients').value = DEFAULTS.max_clients;
+    syncSlider(document.getElementById('leads'),       'lbl-leads');
+    syncSlider(document.getElementById('resp'),        'lbl-resp',  '%');
+    syncSlider(document.getElementById('close_rate'),  'lbl-close', '%');
+    syncSlider(document.getElementById('first_month'), 'lbl-first', '', 'Mes ');
+    recalculate();
+  }
+
+  function updateFunnelCard(leads, resp, closeRate, meetings, rawClients) {
+    const card  = document.getElementById('funnel-card');
+    const chain = `${leads} leads → ${meetings.toFixed(1)} reuniones → ${rawClients.toFixed(2)} clientes/mes`;
+
+    if (rawClients >= 1) {
+      card.className = 'funnel-card ok';
+      card.innerHTML = `
+        <div class="funnel-title">✓ Embudo suficiente</div>
+        <div class="funnel-chain">${chain}</div>
+        <div>La combinación actual cierra ≥1 cliente/mes</div>`;
+      return;
+    }
+
+    const minLeads = Math.ceil(10000 / (resp * closeRate));
+    const minResp  = Math.ceil(10000 / (leads * closeRate));
+    const minClose = Math.ceil(10000 / (leads * resp));
+    const closeImp = minClose > 50;
+
+    const badge = (ok, impossible) => {
+      if (impossible) return `<span class="req-badge err-badge">fuera de rango</span>`;
+      if (ok)         return `<span class="req-badge ok-badge">✓</span>`;
+      return                 `<span class="req-badge warn-badge">⚠</span>`;
+    };
+
+    card.className = 'funnel-card warn';
+    card.innerHTML = `
+      <div class="funnel-title">Embudo insuficiente</div>
+      <div class="funnel-chain">${chain}</div>
+      <div style="margin-bottom:0.3rem;font-size:0.7rem;">Para cerrar ≥1 cliente necesitas:</div>
+      <div class="req-line">
+        <span>≥ <span class="req-val">${minLeads}</span> leads <span style="opacity:.6">(tienes ${leads})</span></span>
+        ${badge(leads >= minLeads, false)}
+      </div>
+      <div class="req-line">
+        <span>≥ <span class="req-val">${minResp}%</span> respuesta <span style="opacity:.6">(tienes ${resp}%)</span></span>
+        ${badge(resp >= minResp, false)}
+      </div>
+      <div class="req-line">
+        <span>≥ <span class="req-val">${closeImp ? '>50' : minClose}%</span> cierre <span style="opacity:.6">(tienes ${closeRate}%)</span></span>
+        ${badge(closeRate >= minClose, closeImp)}
+      </div>`;
+  }
+
+  function recalculate() {
+    const leads      = parseInt(document.getElementById('leads').value) || 0;
+    const resp       = parseInt(document.getElementById('resp').value) || 0;
+    const closeRate  = parseInt(document.getElementById('close_rate').value) || 0;
+    const firstMonth = parseInt(document.getElementById('first_month').value) || 1;
+    const priceA     = parseCOP(document.getElementById('price_a').value);
+    const priceB     = parseCOP(document.getElementById('price_b').value);
+    const cost       = parseCOP(document.getElementById('cost').value);
+    const months     = Math.min(24, Math.max(1, parseInt(document.getElementById('months').value) || 12));
+    const targetMonth = Math.min(24, Math.max(1, parseInt(document.getElementById('target-month').value) || 1));
+
+    // Intermediates
+    const meetingsPerMonth   = leads * resp / 100;
+    const newClientsPerMonth = Math.max(1, Math.round(meetingsPerMonth * closeRate / 100 * 10) / 10);
+
+    document.getElementById('out-meetings').textContent    = meetingsPerMonth.toFixed(1);
+    document.getElementById('out-new-clients').textContent = newClientsPerMonth.toFixed(1);
+
+    // Funnel card
+    const rawClients = meetingsPerMonth * closeRate / 100;
+    updateFunnelCard(leads, resp, closeRate, meetingsPerMonth, rawClients);
+
+    // Min/max clients range
+    const minClients = Math.max(1, parseInt(document.getElementById('min_clients').value) || 1);
+    const maxClients = Math.max(minClients, parseInt(document.getElementById('max_clients').value) || 3);
+    document.getElementById('clients-hint').textContent =
+      `El embudo sugiere ~${newClientsPerMonth.toFixed(1)} clientes esperados/mes`;
+
+    // Build month data — pesimista (min) y optimista (max)
+    let beAPesim = null, beAOptim = null;
+    let beBPesim = null, beBOptim = null;
+    const rowsPesim = [], rowsOptim = [];
+
+    for (let m = 1; m <= months; m++) {
+      const mults = m >= firstMonth ? (m - firstMonth + 1) : 0;
+
+      const activePesim = Math.floor(mults * minClients);
+      const incAPesim   = activePesim * priceA;
+      const incBPesim   = activePesim * priceB;
+      const cfAPesim    = incAPesim - cost;
+      const cfBPesim    = incBPesim - cost;
+
+      const activeOptim = Math.floor(mults * maxClients);
+      const incAOptim   = activeOptim * priceA;
+      const incBOptim   = activeOptim * priceB;
+      const cfAOptim    = incAOptim - cost;
+      const cfBOptim    = incBOptim - cost;
+
+      if (beAPesim === null && cfAPesim >= 0) beAPesim = m;
+      if (beBPesim === null && cfBPesim >= 0) beBPesim = m;
+      if (beAOptim === null && cfAOptim >= 0) beAOptim = m;
+      if (beBOptim === null && cfBOptim >= 0) beBOptim = m;
+
+      rowsPesim.push({ m, activeInt: activePesim, incA: incAPesim, cfA: cfAPesim, incB: incBPesim, cfB: cfBPesim });
+      rowsOptim.push({ m, activeInt: activeOptim, cfA: cfAOptim, cfB: cfBOptim });
+    }
+
+    // Update break-even indicators
+    updateBECard('be-price-a', 'be-optim-a', 'be-optim-lbl-a', 'be-pesim-a', 'be-pesim-lbl-a', beAOptim, beAPesim, priceA, maxClients, minClients);
+    updateBECard('be-price-b', 'be-optim-b', 'be-optim-lbl-b', 'be-pesim-b', 'be-pesim-lbl-b', beBOptim, beBPesim, priceB, maxClients, minClients);
+
+    // Render table (caso pesimista)
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = '';
+    rowsPesim.forEach(({ m, activeInt, incA, cfA, incB, cfB }) => {
+      const isBe = (m === beAPesim || m === beBPesim);
+      const tr   = document.createElement('tr');
+      if (isBe) tr.classList.add('be-row');
+
+      tr.innerHTML = `
+        <td>${m}</td>
+        <td>${activeInt}</td>
+        <td>$${formatCOP(incA)}</td>
+        <td class="${cfA >= 0 ? 'positive' : 'negative'}">${formatCashFlow(cfA)}</td>
+        <td>$${formatCOP(incB)}</td>
+        <td class="${cfB >= 0 ? 'positive' : 'negative'}">${formatCashFlow(cfB)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Inverse mode
+    const clientsNeededA = priceA > 0 ? Math.ceil(cost / priceA) : '—';
+    const clientsNeededB = priceB > 0 ? Math.ceil(cost / priceB) : '—';
+    const acumPesim = targetMonth >= firstMonth
+      ? Math.floor((targetMonth - firstMonth + 1) * minClients)
+      : 0;
+    const acumOptim = targetMonth >= firstMonth
+      ? Math.floor((targetMonth - firstMonth + 1) * maxClients)
+      : 0;
+
+    document.getElementById('inv-clients-a').textContent = clientsNeededA;
+    document.getElementById('inv-price-a').textContent   = `a $${formatCOP(priceA)}`;
+    document.getElementById('inv-acum-a').textContent    = `Mes ${targetMonth}: entre ${acumPesim} y ${acumOptim} clientes acumulados`;
+
+    document.getElementById('inv-clients-b').textContent = clientsNeededB;
+    document.getElementById('inv-price-b').textContent   = `a $${formatCOP(priceB)}`;
+    document.getElementById('inv-acum-b').textContent    = `Mes ${targetMonth}: entre ${acumPesim} y ${acumOptim} clientes acumulados`;
+
+    // Chart
+    renderChart(rowsPesim, rowsOptim);
+
+    // Summary text
+    const beTextA = beAOptim || beAPesim
+      ? `mes ${beAOptim ?? '—'} (optimista) — mes ${beAPesim ?? '—'} (pesimista)`
+      : 'no alcanza equilibrio en el horizonte definido';
+    const beTextB = beBOptim || beBPesim
+      ? `mes ${beBOptim ?? '—'} (optimista) — mes ${beBPesim ?? '—'} (pesimista)`
+      : 'no alcanza equilibrio en el horizonte definido';
+
+    const summary =
+`Campaña de prospección B2B — Resumen de proyección (${months} meses)
+
+Parámetros: ${leads} leads/mes · ${resp}% tasa de respuesta · ${closeRate}% tasa de cierre · primer cliente en mes ${firstMonth}
+→ ${meetingsPerMonth.toFixed(1)} reuniones/mes · ${newClientsPerMonth.toFixed(1)} clientes nuevos/mes
+Costo mensual del proyecto: $${formatCOP(cost)} COP
+
+Escenario A ($${formatCOP(priceA)}/suscripción):
+  Punto de equilibrio: ${beTextA}
+  Clientes mínimos necesarios: ${clientsNeededA}
+
+Escenario B ($${formatCOP(priceB)}/suscripción):
+  Punto de equilibrio: ${beTextB}
+  Clientes mínimos necesarios: ${clientsNeededB}
+
+Generado el ${new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' })}`;
+
+    document.getElementById('summary-text').textContent = summary;
+  }
+
+  function updateBECard(priceId, optimId, optimLblId, pesimId, pesimLblId, beOptim, bePesim, price, maxC, minC) {
+    document.getElementById(priceId).textContent = `$${formatCOP(price)} / cliente`;
+
+    const optimEl    = document.getElementById(optimId);
+    const optimLblEl = document.getElementById(optimLblId);
+    const pesimEl    = document.getElementById(pesimId);
+    const pesimLblEl = document.getElementById(pesimLblId);
+
+    if (beOptim !== null) {
+      optimEl.textContent    = `Mes ${beOptim}`;
+      optimEl.className      = 'be-optim';
+      optimLblEl.textContent = `optimista (${maxC} clientes/mes)`;
+    } else {
+      optimEl.textContent    = 'No alcanza equilibrio';
+      optimEl.className      = 'be-no-eq';
+      optimLblEl.textContent = `con ${maxC} clientes/mes`;
+    }
+
+    if (bePesim !== null) {
+      pesimEl.textContent    = `Mes ${bePesim}`;
+      pesimEl.className      = 'be-pesim';
+      pesimLblEl.textContent = `pesimista (${minC} clientes/mes)`;
+    } else {
+      pesimEl.textContent    = 'No alcanza equilibrio';
+      pesimEl.className      = 'be-no-eq';
+      pesimLblEl.textContent = `con ${minC} clientes/mes`;
+    }
+  }
+
+  function renderChart(rows, rowsOptim) {
+    const MT = 24, MR = 20, MB = 30, ML = 62;
+    const W = 700, H = 190;
+    const cW = W - ML - MR;
+    const cH = H - MT - MB;
+
+    const allCF = [...rows, ...(rowsOptim || [])].flatMap(r => [r.cfA, r.cfB]);
+    let yMin = Math.min(0, ...allCF);
+    let yMax = Math.max(0, ...allCF);
+    if (yMax === yMin) yMax = yMin + 1;
+
+    const pad = (yMax - yMin) * 0.08;
+    yMin -= pad;
+    yMax += pad;
+
+    const yScale = v => MT + (yMax - v) / (yMax - yMin) * cH;
+    const y0 = yScale(0);
+
+    const n = rows.length;
+    const slotW = cW / n;
+    const barW  = Math.max(2, slotW * 0.33);
+
+    const fmtAxis = v => {
+      const abs = Math.abs(v);
+      const sign = v < 0 ? '-' : '';
+      if (abs >= 1e6)  return sign + (abs / 1e6).toFixed(1) + 'M';
+      if (abs >= 1e3)  return sign + (abs / 1e3).toFixed(0) + 'K';
+      return sign + Math.round(abs);
+    };
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">`;
+
+    // Y gridlines + labels
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const v = yMin + (yMax - yMin) * (i / ticks);
+      const y = yScale(v);
+      svg += `<line x1="${ML}" y1="${y.toFixed(1)}" x2="${W - MR}" y2="${y.toFixed(1)}" stroke="#f1f3f5" stroke-width="1"/>`;
+      svg += `<text x="${ML - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="#adb5bd">${fmtAxis(v)}</text>`;
+    }
+
+    // Zero line
+    svg += `<line x1="${ML}" y1="${y0.toFixed(1)}" x2="${W - MR}" y2="${y0.toFixed(1)}" stroke="#6c757d" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+
+    // Bars
+    rows.forEach(({ m, cfA, cfB }, i) => {
+      const cx = ML + i * slotW + slotW / 2;
+      const xA = cx - barW - 1;
+      const xB = cx + 1;
+
+      const yA = yScale(cfA);
+      const hA = Math.max(1, Math.abs(yA - y0));
+      svg += `<rect x="${xA.toFixed(1)}" y="${(cfA >= 0 ? yA : y0).toFixed(1)}" width="${barW.toFixed(1)}" height="${hA.toFixed(1)}" fill="${cfA >= 0 ? '#198754' : '#dc3545'}" rx="1.5" opacity="0.9"/>`;
+
+      const yB = yScale(cfB);
+      const hB = Math.max(1, Math.abs(yB - y0));
+      svg += `<rect x="${xB.toFixed(1)}" y="${(cfB >= 0 ? yB : y0).toFixed(1)}" width="${barW.toFixed(1)}" height="${hB.toFixed(1)}" fill="${cfB >= 0 ? '#0d6efd' : '#fd7e14'}" rx="1.5" opacity="0.9"/>`;
+
+      // Contorno optimista
+      if (rowsOptim && rowsOptim[i]) {
+        const { cfA: cfAO, cfB: cfBO } = rowsOptim[i];
+        const yAO = yScale(cfAO), hAO = Math.max(1, Math.abs(yAO - y0));
+        svg += `<rect x="${xA.toFixed(1)}" y="${(cfAO >= 0 ? yAO : y0).toFixed(1)}" width="${barW.toFixed(1)}" height="${hAO.toFixed(1)}" fill="none" stroke="${cfAO >= 0 ? '#198754' : '#dc3545'}" stroke-width="1.5" stroke-dasharray="3,2" rx="1.5"/>`;
+        const yBO = yScale(cfBO), hBO = Math.max(1, Math.abs(yBO - y0));
+        svg += `<rect x="${xB.toFixed(1)}" y="${(cfBO >= 0 ? yBO : y0).toFixed(1)}" width="${barW.toFixed(1)}" height="${hBO.toFixed(1)}" fill="none" stroke="${cfBO >= 0 ? '#0d6efd' : '#fd7e14'}" stroke-width="1.5" stroke-dasharray="3,2" rx="1.5"/>`;
+      }
+
+      // X label (show every month if <= 12, else every 2nd)
+      if (n <= 12 || m % 2 === 0 || m === 1) {
+        svg += `<text x="${cx.toFixed(1)}" y="${H - MB + 14}" text-anchor="middle" font-size="9" fill="#6c757d">${m}</text>`;
+      }
+    });
+
+    // Axes
+    svg += `<line x1="${ML}" y1="${MT}" x2="${ML}" y2="${H - MB}" stroke="#dee2e6" stroke-width="1"/>`;
+    svg += `<line x1="${ML}" y1="${H - MB}" x2="${W - MR}" y2="${H - MB}" stroke="#dee2e6" stroke-width="1"/>`;
+
+    // Legend — 2 filas × 2 columnas
+    const ly1 = 3, ly2 = 14;
+    const col1 = ML, col2 = ML + 165;
+    svg += `<rect x="${col1}"      y="${ly1}" width="9" height="9" fill="#198754" rx="1.5"/>`;
+    svg += `<text x="${col1 + 12}" y="${ly1 + 8}" font-size="9" fill="#495057">Esc. A — positivo</text>`;
+    svg += `<rect x="${col2}"      y="${ly1}" width="9" height="9" fill="#0d6efd" rx="1.5"/>`;
+    svg += `<text x="${col2 + 12}" y="${ly1 + 8}" font-size="9" fill="#495057">Esc. B — positivo</text>`;
+    svg += `<rect x="${col1}"      y="${ly2}" width="9" height="9" fill="#dc3545" rx="1.5"/>`;
+    svg += `<text x="${col1 + 12}" y="${ly2 + 8}" font-size="9" fill="#495057">Esc. A — negativo</text>`;
+    svg += `<rect x="${col2}"      y="${ly2}" width="9" height="9" fill="#fd7e14" rx="1.5"/>`;
+    svg += `<text x="${col2 + 12}" y="${ly2 + 8}" font-size="9" fill="#495057">Esc. B — negativo</text>`;
+
+    svg += '</svg>';
+    document.getElementById('chart-container').innerHTML = svg;
+  }
+
+  function copySummary() {
+    const text = document.getElementById('summary-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      btn.textContent = '¡Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copiar resumen';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // Init
+  recalculate();
+</script>
+</body>
+</html>
